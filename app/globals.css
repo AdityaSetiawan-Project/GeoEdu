@@ -2,26 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+  .glass-header {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .topo-pattern {
+    /* SVG radial dots 24px interval, stroke #006b5c opacity 0.1 */
+    background-image: radial-gradient(circle at 100% 100%, #006b5c1a 1px, transparent 1px), radial-gradient(circle at 0% 0%, #006b5c1a 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}
+
+body {
+  color: theme('colors.on-surface');
+  background: theme('colors.surface');
 }
