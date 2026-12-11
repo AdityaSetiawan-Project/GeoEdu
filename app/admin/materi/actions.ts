@@ -136,13 +136,19 @@ export async function deleteMateri(id: string) {
   if (authError) return { error: authError };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('materi')
       .delete()
-      .eq('id', id);
+      .eq('id', id)
+      .select('id');
 
     if (error) throw error;
-    
+    if (!data || data.length === 0) {
+      return {
+        error: 'Materi tidak terhapus. Pastikan policy RLS DELETE untuk tabel materi sudah aktif.',
+      };
+    }
+
     revalidatePath(`/materi`);
     revalidatePath(`/admin/materi`);
     return { success: true };

@@ -62,75 +62,74 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [supabase]);
 
-  const updateState = useCallback(async (currentUser: User | null) => {
-    if (!currentUser) {
-      cachedUserIdRef.current = null;
-      cachedRoleRef.current = null;
+  const refreshUser = useCallback(async () => {
+    cachedUserIdRef.current = null;
+    cachedRoleRef.current = null;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) {
       setUser(null);
       setRole(null);
       setIsLoading(false);
       return;
     }
-
-    setUser(currentUser);
-    const resolvedRole = await fetchRoleForUser(currentUser);
+    setUser(session.user);
+    const resolvedRole = await fetchRoleForUser(session.user);
     setRole(resolvedRole);
     setIsLoading(false);
-  }, [fetchRoleForUser]);
-
-  const refreshUser = useCallback(async () => {
-    cachedUserIdRef.current = null;
-    cachedRoleRef.current = null;
-    const { data: { session } } = await supabase.auth.getSession();
-    await updateState(session?.user ?? null);
-  }, [supabase, updateState]);
+  }, [supabase, fetchRoleForUser]);
 
   useEffect(() => {
     let isMounted = true;
 
-    // Initial session load
-    const init = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (isMounted) {
-          await updateState(session?.user ?? null);
+    // Keep onAuthStateChange synchronous: querying Supabase inside this callback
+    // causes a navigator.locks deadlock during session initialization on page reload.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event: AuthChangeEvent, session: Session | null) => {
+        if (!isMounted) return;
+
+        if (event === "SIGNED_OUT" || !session?.user) {
+          cachedUserIdRef.current = null;
+          cachedRoleRef.current = null;
+          setUser(null);
+          setRole(null);
+          setIsLoading(false);
+          return;
         }
-      } catch (err) {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-    init();
 
-    // Listen to auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
-      if (!isMounted) return;
-
-      // When tab is refocused or token refreshed, update user silently without re-querying profile or flickering UI
-      if (event === "TOKEN_REFRESHED") {
-        if (session?.user) {
+        if (event === "TOKEN_REFRESHED") {
           setUser(session.user);
+          return;
         }
-        return;
-      }
 
-      if (event === "SIGNED_OUT") {
-        cachedUserIdRef.current = null;
-        cachedRoleRef.current = null;
-        setUser(null);
-        setRole(null);
-        setIsLoading(false);
-        return;
+        // INITIAL_SESSION, SIGNED_IN, or USER_UPDATED
+        setUser(session.user);
       }
-
-      // SIGNED_IN or USER_UPDATED
-      await updateState(session?.user ?? null);
-    });
+    );
 
     return () => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [supabase, updateState]);
+  }, [supabase]);
+
+  // Fetch user role outside the auth lock callback whenever the active user changes
+  useEffect(() => {
+    if (!user) return;
+
+    let isMounted = true;
+    const loadRole = async () => {
+      const resolvedRole = await fetchRoleForUser(user);
+      if (isMounted) {
+        setRole(resolvedRole);
+        setIsLoading(false);
+      }
+    };
+    loadRole();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user, fetchRoleForUser]);
 
   return (
     <AuthContext.Provider

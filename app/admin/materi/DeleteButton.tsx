@@ -20,6 +20,7 @@ export default function DeleteButton({ id, title }: { id: string; title: string 
     if (result.error) {
       alert(`Gagal menghapus: ${result.error}`);
     } else {
+      router.push('/admin/materi?success=Materi%20berhasil%20dihapus');
       router.refresh();
     }
   };

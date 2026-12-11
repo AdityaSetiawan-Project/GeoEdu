@@ -1,10 +1,15 @@
 import { requireAdmin } from '@/lib/auth/requireAdmin';
 import Link from 'next/link';
 import DeleteButton from './DeleteButton';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 
 export const revalidate = 0; // Pastikan data selalu segar di admin
 
-export default async function AdminMateriList() {
+export default async function AdminMateriList({
+  searchParams,
+}: {
+  searchParams: { success?: string; error?: string };
+}) {
   const { supabase } = await requireAdmin('/admin/materi');
 
   const { data: materiList, error } = await supabase
@@ -28,6 +33,20 @@ export default async function AdminMateriList() {
 
         </Link>
       </div>
+
+      {/* Notifikasi Success / Error */}
+      {searchParams?.success && (
+        <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 border border-green-200 text-green-800 rounded-2xl">
+          <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" />
+          <p className="text-sm font-medium">{searchParams.success}</p>
+        </div>
+      )}
+      {searchParams?.error && (
+        <div className="mb-6 flex items-center gap-3 p-4 bg-red-50 border border-red-200 text-red-800 rounded-2xl">
+          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+          <p className="text-sm font-medium">{searchParams.error}</p>
+        </div>
+      )}
 
       {error ? (
         <div className="p-4 bg-error/10 text-error rounded-xl border border-error/20">
