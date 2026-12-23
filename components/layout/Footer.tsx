@@ -24,17 +24,16 @@ export default function Footer() {
               <span className="font-heading font-bold text-xl text-white tracking-tight">GeoEdu</span>
             </Link>
             <p className="text-sm">
-              Portal pembelajaran geospasial interaktif untuk siswa Indonesia. Jelajahi dunia pemetaan, sistem informasi geografis, dan teknologi lokasi.
+              Portal pembelajaran geospasial interaktif untuk siswa Indonesia. Jelajahi dunia pemetaan, sistem informasi geografis.
             </p>
           </div>
-          
+
           <div>
             <h4 className="font-heading font-semibold text-white mb-4">Materi</h4>
             <ul className="space-y-2 text-sm">
               <li><Link href="/materi/pengertian-geospasial" className="hover:text-secondary-fixed transition-colors">Dasar Geospasial</Link></li>
               <li><Link href="/materi/gis" className="hover:text-secondary-fixed transition-colors">Sistem Informasi Geografis</Link></li>
               <li><Link href="/materi/peta-dan-komponennya" className="hover:text-secondary-fixed transition-colors">Pemetaan</Link></li>
-              <li><Link href="/materi/gps-teknologi-lokasi" className="hover:text-secondary-fixed transition-colors">Teknologi Lokasi</Link></li>
             </ul>
           </div>
 
@@ -51,13 +50,13 @@ export default function Footer() {
           <div>
             <h4 className="font-heading font-semibold text-white mb-4">Kontak</h4>
             <ul className="space-y-2 text-sm">
-              <li>Email: halo@geoedu.id</li>
-              <li>Instagram: @geoedu.id</li>
-              <li>Jakarta, Indonesia</li>
+              <li>Email: [diskominfo@batangkab.go.id]</li>
+              <li>Instagram: @Kominfobatang</li>
+              <li>Jl. RA Kartini No.1 Kecamatan Batang, Kabupaten Batang, Jawa Tengah</li>
             </ul>
           </div>
         </div>
-        
+
         <div className="border-t border-primary-container pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-sm">
             &copy; {new Date().getFullYear()} GeoEdu.{" "}
